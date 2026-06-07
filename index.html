@@ -634,27 +634,42 @@
     function filterContent() {
         var input = document.getElementById('searchInput');
         if (!input) return;
-        
+
         var filter = input.value.toLowerCase().trim();
         var cards = document.getElementsByClassName('filterable');
 
         for (var i = 0; i < cards.length; i++) {
             var card = cards[i];
-            
-            // Если поиск пустой — показываем все карточки
+            var items = card.querySelectorAll('.error-item, .status-row');
+
+            // Если поиск пустой — показываем всё как есть
             if (filter === "") {
                 card.style.display = "block";
+                for (var j = 0; j < items.length; j++) {
+                    items[j].style.display = "";
+                }
                 continue;
             }
 
-            // Получаем абсолютно весь текст внутри карточки (включая заголовки и коды ошибок)
-            var cardText = card.textContent || card.innerText || "";
-            
-            // Если текст найден — показываем карточку, если нет — скрываем
-            if (cardText.toLowerCase().indexOf(filter) !== -1) {
-                card.style.display = "block";
+            if (items.length > 0) {
+                // Внутри карточки есть отдельные коды/статусы — фильтруем поштучно,
+                // а саму карточку показываем только если в ней нашлось хоть одно совпадение
+                var anyVisible = false;
+                for (var j = 0; j < items.length; j++) {
+                    var item = items[j];
+                    var itemText = (item.textContent || item.innerText || "").toLowerCase();
+                    if (itemText.indexOf(filter) !== -1) {
+                        item.style.display = "";
+                        anyVisible = true;
+                    } else {
+                        item.style.display = "none";
+                    }
+                }
+                card.style.display = anyVisible ? "block" : "none";
             } else {
-                card.style.display = "none";
+                // Обычная карточка без отдельных кодов — ищем по всему тексту целиком
+                var cardText = card.textContent || card.innerText || "";
+                card.style.display = (cardText.toLowerCase().indexOf(filter) !== -1) ? "block" : "none";
             }
         }
     }
